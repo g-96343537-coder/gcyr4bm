@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latihan Kata Adjektif (Tahun 4)</title>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+body {
+  font-family: "Comic Neue", sans-serif;
+  font-size: 14px;
+  background: url('https://static.vecteezy.com/system/resources/previews/018/997/240/original/3d-podium-on-colourful-background-with-clouds-and-cute-rainbow-kids-product-display-vector.jpg') no-repeat center center fixed;
+  padding: 20px;
+  color: #000;
+}
+h1 { font-size: 2rem; text-align: center; margin-bottom: 20px; }
+#q-index { font-size: 1.2rem; margin-bottom: 12px; }
+#question { font-size: 1.4rem; margin-bottom: 20px; }
+.opt {
+  font-size: 1.3rem;
+  padding: 12px 18px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 2px solid #d0d0d0;
+  background: rgba(255,255,255,0.9);
+  cursor: pointer;
+}
+.opt.correct { background: rgba(90,220,100,0.9); border-color:#56d56c; }
+.opt.wrong { background: rgba(255,200,200,0.9); border-color:#ff7b7b; }
+#nextBtn {
+  font-size: 1.4rem;
+  padding: 12px 24px;
+  background: #7dbbff;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  margin-top: 18px;
+}
+#restart { font-size: 1.1rem; padding: 6px 14px; margin-left:10px; }
+.score { font-size: 1.3rem; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div id="wrapper" style="background:rgba(255,255,255,0.85); padding:20px; border-radius:16px; max-width:800px; margin:0 auto;">
+<h1>Latihan Kata Adjektif (Tahun 4)</h1>
+<div id="q-index">Soalan <span id="cur">1</span> / <span id="total">0</span></div>
+<div id="question"></div>
+<div id="options"></div>
+<div class="controls">
+  <div class="score" id="score">Markah: 0</div>
+  <button id="nextBtn" disabled>Soalan Seterusnya</button>
+  <button id="restart">Ulang Semula</button>
+</div>
+
+<script>
+// ====== Data Baru (Kata Adjektif Tahun 4, 4 pilihan) ======
+const rawData = `
+1,Air sungai itu mengalir dengan __________ selepas hujan lebat turun.,A. laju,B. kencang,C. deras,D. pantas,C
+2,Buah mangga muda itu rasanya sangat __________ sehingga membuatkan adik mengerutkan muka.,A. kelat,B. masam,C. masin,D. tawar,B
+3,Tayar basikal itu menjadi __________ kerana tertusuk paku.,A. kempis,B. bujur,C. leper,D. nipis,A
+4,Suara penyanyi tersohor itu sungguh __________ dan memukau para penonton.,A. garau,B. serak,C. bising,D. merdu,D
+5,Kami terpaksa membatalkan perlawanan bola sepak kerana masa sudah __________.,A. singkat,B. suntuk,C. lampau,D. silam,B
+6,Bau __________ daripada lori sampah itu menusuk hidung kami.,A. haring,B. hanyir,C. busuk,D. hapak,C
+7,Permukaan jalan raya yang __________ itu menyebabkan banyak kemalangan berlaku ketika hujan.,A. kasar,B. kesat,C. licin,D. rata,C
+8,Puan Salmah berasa __________ apabila anak bongsunya berjaya melanjutkan pelajaran ke universiti.,A. gembira,B. sedih,C. kecewa,D. ragu,A
+9,Kereta api laju itu bergerak dengan __________ menuju ke destinasinya.,A. gopoh,B. pantas,C. lincah,D. tangkas,B
+10,Ikan-ikan yang baru dinaikkan oleh nelayan itu berbau __________.,A. tengik,B. hangit,C. hamis,D. hanyir,D
+11,Tilam yang baru dibeli oleh ayah itu sangat __________ dan selesa.,A. keras,B. empuk,C. tegang,D. kendur,B
+12,Jarak antara rumah saya dengan sekolah sangat __________; saya hanya berjalan kaki ke sana.,A. dekat,B. jauh,C. nyaris,D. rapat,A
+13,Baju sekolah yang dipakai oleh murid itu kelihatan __________ kerana tidak digosok.,A. kemas,B. lusuh,C. renyuk,D. koyak,C
+14,Pahlawan Melaka itu sangat __________ menentang musuh di medan perang.,A. berani,B. takut,C. ngeri,D. gerun,A
+15,Bola ragbi berbentuk __________ manakala bola sepak berbentuk bulat.,A. leper,B. bujur,C. lonjong,D. bengkok,B
+`;
+
+// ====== Parse CSV ======
+const data = rawData.trim().split("\n").map(line=>{
+  const parts = line.split(",");
+  const answer = parts.pop().trim().toUpperCase(); // 最后一列是答案
+  const qtext = parts.shift().trim();
+  const opts = parts.map(op => op.replace(/^[A-D]\.\s*/, "").trim());
+  return { q: qtext, options: opts, answer: {A:0,B:1,C:2,D:3}[answer] };
+});
+
+document.getElementById('total').textContent = data.length;
+let current=0, score=0, answered=false;
+
+function loadQuestion(){
+  answered=false;
+  document.getElementById('nextBtn').disabled = true;
+  const q = data[current];
+  document.getElementById('question').innerHTML = q.q;
+  document.getElementById('cur').textContent = current+1;
+  const optsDiv = document.getElementById('options');
+  optsDiv.innerHTML = '';
+  q.options.forEach((opt,i)=>{
+    const div = document.createElement('div');
+    div.className='opt';
+    div.innerHTML = opt;
+    div.addEventListener('click',()=>selectOption(div,i));
+    optsDiv.appendChild(div);
+  });
+  MathJax.typesetPromise();
+}
+
+function selectOption(el,index){
+  if(answered) return;
+  answered=true;
+  const q = data[current];
+  const all = document.querySelectorAll('.opt');
+  all.forEach((d,i)=>{ if(i===q.answer) d.classList.add('correct'); });
+  if(index!==q.answer) el.classList.add('wrong'); else score++;
+  document.getElementById('score').textContent='Markah: '+score;
+  document.getElementById('nextBtn').disabled=false;
+}
+
+document.getElementById('nextBtn').addEventListener('click',()=>{
+  current++;
+  if(current>=data.length){
+    alert('Latihan tamat! Jumlah markah: ' + score);
+    return;
+  }
+  loadQuestion();
+});
+
+document.getElementById('restart').addEventListener('click',()=>{
+  if(confirm('Adakah anda mahu mengulang semula latihan?')){
+    current=0;
+    score=0;
+    document.getElementById('score').textContent='Markah: 0';
+    loadQuestion();
+  }
+});
+
+loadQuestion();
+</script>
+</div>
+</body>
+</html>
