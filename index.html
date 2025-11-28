@@ -53,33 +53,36 @@ h1 { font-size: 2rem; text-align: center; margin-bottom: 20px; }
 </div>
 
 <script>
-// ====== Data Baru (Kata Adjektif Tahun 4, 4 pilihan) ======
+// ====== Data Baru (Kata Adjektif Tahun 4) ======
 const rawData = `
-1,Air sungai itu mengalir dengan __________ selepas hujan lebat turun.,A. laju,B. kencang,C. deras,D. pantas,C
-2,Buah mangga muda itu rasanya sangat __________ sehingga membuatkan adik mengerutkan muka.,A. kelat,B. masam,C. masin,D. tawar,B
-3,Tayar basikal itu menjadi __________ kerana tertusuk paku.,A. kempis,B. bujur,C. leper,D. nipis,A
-4,Suara penyanyi tersohor itu sungguh __________ dan memukau para penonton.,A. garau,B. serak,C. bising,D. merdu,D
-5,Kami terpaksa membatalkan perlawanan bola sepak kerana masa sudah __________.,A. singkat,B. suntuk,C. lampau,D. silam,B
-6,Bau __________ daripada lori sampah itu menusuk hidung kami.,A. haring,B. hanyir,C. busuk,D. hapak,C
-7,Permukaan jalan raya yang __________ itu menyebabkan banyak kemalangan berlaku ketika hujan.,A. kasar,B. kesat,C. licin,D. rata,C
-8,Puan Salmah berasa __________ apabila anak bongsunya berjaya melanjutkan pelajaran ke universiti.,A. gembira,B. sedih,C. kecewa,D. ragu,A
-9,Kereta api laju itu bergerak dengan __________ menuju ke destinasinya.,A. gopoh,B. pantas,C. lincah,D. tangkas,B
-10,Ikan-ikan yang baru dinaikkan oleh nelayan itu berbau __________.,A. tengik,B. hangit,C. hamis,D. hanyir,D
-11,Tilam yang baru dibeli oleh ayah itu sangat __________ dan selesa.,A. keras,B. empuk,C. tegang,D. kendur,B
-12,Jarak antara rumah saya dengan sekolah sangat __________; saya hanya berjalan kaki ke sana.,A. dekat,B. jauh,C. nyaris,D. rapat,A
-13,Baju sekolah yang dipakai oleh murid itu kelihatan __________ kerana tidak digosok.,A. kemas,B. lusuh,C. renyuk,D. koyak,C
-14,Pahlawan Melaka itu sangat __________ menentang musuh di medan perang.,A. berani,B. takut,C. ngeri,D. gerun,A
-15,Bola ragbi berbentuk __________ manakala bola sepak berbentuk bulat.,A. leper,B. bujur,C. lonjong,D. bengkok,B
+1,Air sungai itu mengalir dengan __________ selepas hujan lebat turun.,A.laju,B.kencang,C.deras,D.pantas,C
+2,Buah mangga muda itu rasanya sangat __________ sehingga membuatkan adik mengerutkan muka.,A.kelat,B.masam,C.masin,D.tawar,B
+3,Tayar basikal itu menjadi __________ kerana tertusuk paku.,A.kempis,B.bujur,C.leper,D.nipis,A
+4,Suara penyanyi tersohor itu sungguh __________ dan memukau para penonton.,A.garau,B.serak,C.bising,D.merdu,D
+5,Kami terpaksa membatalkan perlawanan bola sepak kerana masa sudah __________.,A.singkat,B.suntuk,C.lampau,D.silam,B
+6,Bau __________ daripada lori sampah itu menusuk hidung kami.,A.haring,B.hanyir,C.busuk,D.hapak,C
+7,Permukaan jalan raya yang __________ itu menyebabkan banyak kemalangan berlaku ketika hujan.,A.kasar,B.kesat,C.licin,D.rata,C
+8,Puan Salmah berasa __________ apabila anak bongsunya berjaya melanjutkan pelajaran ke universiti.,A.gembira,B.sedih,C.kecewa,D.ragu,A
+9,Kereta api laju itu bergerak dengan __________ menuju ke destinasinya.,A.gopoh,B.pantas,C.lincah,D.tangkas,B
+10,Ikan-ikan yang baru dinaikkan oleh nelayan itu berbau __________.,A.tengik,B.hangit,C.hamis,D.hanyir,D
+11,Tilam yang baru dibeli oleh ayah itu sangat __________ dan selesa.,A.keras,B.empuk,C.tegang,D.kendur,B
+12,Jarak antara rumah saya dengan sekolah sangat __________; saya hanya berjalan kaki ke sana.,A.dekat,B.jauh,C.nyaris,D.rapat,A
+13,Baju sekolah yang dipakai oleh murid itu kelihatan __________ kerana tidak digosok.,A.kemas,B.lusuh,C.renyuk,D.koyak,C
+14,Pahlawan Melaka itu sangat __________ menentang musuh di medan perang.,A.berani,B.takut,C.ngeri,D.gerun,A
+15,Bola ragbi berbentuk __________ manakala bola sepak berbentuk bulat.,A.leper,B.bujur,C.lonjong,D.bengkok,B
 `;
 
-// ====== Parse CSV ======
+// ====== Parse CSV 使用正则确保题目和选项正确 ======
 const data = rawData.trim().split("\n").map(line=>{
-  const parts = line.split(",");
-  const answer = parts.pop().trim().toUpperCase(); // 最后一列是答案
-  const qtext = parts.shift().trim();
-  const opts = parts.map(op => op.replace(/^[A-D]\.\s*/, "").trim());
-  return { q: qtext, options: opts, answer: {A:0,B:1,C:2,D:3}[answer] };
-});
+  const match = line.match(/^(\d+),(.*?),A\.(.*?),B\.(.*?),C\.(.*?),D\.(.*?),([A-D])$/);
+  if(!match) return null;
+  const [,num,qtext,optA,optB,optC,optD,ans] = match;
+  return {
+    q: qtext.trim(),
+    options: [optA,optB,optC,optD].map(s=>s.trim()),
+    answer: {A:0,B:1,C:2,D:3}[ans.trim().toUpperCase()]
+  };
+}).filter(x=>x);
 
 document.getElementById('total').textContent = data.length;
 let current=0, score=0, answered=false;
