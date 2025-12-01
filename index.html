@@ -6,53 +6,202 @@
 <title>Latihan Kata Adjektif (Tahun 4)</title>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
+/* ====== 全局样式 ====== */
 body {
-  font-family: "Comic Neue", sans-serif;
-  font-size: 14px;
+  font-family: "Comic Neue", "Comic Sans MS", sans-serif;
+  font-size: 16px;
   background: url('https://static.vecteezy.com/system/resources/previews/018/997/240/original/3d-podium-on-colourful-background-with-clouds-and-cute-rainbow-kids-product-display-vector.jpg') no-repeat center center fixed;
+  background-size: cover;
   padding: 20px;
-  color: #000;
+  color: #333;
+  margin: 0;
 }
-h1 { font-size: 2rem; text-align: center; margin-bottom: 20px; }
-#q-index { font-size: 1.2rem; margin-bottom: 12px; }
-#question { font-size: 1.4rem; margin-bottom: 20px; }
+
+#wrapper {
+  background: rgba(255,255,255,0.95);
+  padding: 30px;
+  border-radius: 20px;
+  max-width: 800px;
+  margin: 20px auto;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+h1 { 
+  font-size: 2rem; 
+  text-align: center; 
+  margin-bottom: 25px; 
+  color: #2c3e50; 
+  text-shadow: 1px 1px 0px #fff;
+}
+
+/* ====== 开始画面样式 (Start Screen) ====== */
+#start-screen {
+  text-align: center;
+  padding: 20px;
+}
+
+.input-group {
+  margin-bottom: 20px;
+  text-align: left;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.input-group label {
+  display: block;
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #555;
+}
+
+.input-group input, 
+.input-group select {
+  width: 100%;
+  padding: 12px;
+  font-size: 1.1rem;
+  border: 2px solid #ccc;
+  border-radius: 10px;
+  box-sizing: border-box;
+  font-family: inherit;
+  transition: border-color 0.3s;
+}
+
+.input-group input:focus, 
+.input-group select:focus {
+  border-color: #7dbbff;
+  outline: none;
+}
+
+#startBtn {
+  font-size: 1.5rem;
+  padding: 12px 40px;
+  background: #ff9f43;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  margin-top: 10px;
+  box-shadow: 0 4px 0 #e67e22;
+  transition: transform 0.1s;
+}
+
+#startBtn:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+/* ====== 测验内容样式 (Quiz Content) ====== */
+#quiz-content {
+  display: none; /* 初始隐藏 */
+}
+
+#student-info-display {
+  background: #e3f2fd;
+  color: #1565c0;
+  padding: 10px 20px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+}
+
+#q-index { font-size: 1.2rem; margin-bottom: 15px; font-weight: bold; color: #444; }
+#question { font-size: 1.5rem; margin-bottom: 25px; line-height: 1.4; }
+
 .opt {
   font-size: 1.3rem;
-  padding: 12px 18px;
-  margin-bottom: 14px;
-  border-radius: 12px;
-  border: 2px solid #d0d0d0;
-  background: rgba(255,255,255,0.9);
+  padding: 15px 20px;
+  margin-bottom: 15px;
+  border-radius: 15px;
+  border: 2px solid #e0e0e0;
+  background: #fff;
   cursor: pointer;
+  transition: all 0.2s;
 }
-.opt.correct { background: rgba(90,220,100,0.9); border-color:#56d56c; }
-.opt.wrong { background: rgba(255,200,200,0.9); border-color:#ff7b7b; }
+
+.opt:hover { background: #f0f8ff; border-color: #b0d4ff; }
+.opt.correct { background: #d4edda; border-color:#c3e6cb; color: #155724; }
+.opt.wrong { background: #f8d7da; border-color:#f5c6cb; color: #721c24; }
+
+.controls { margin-top: 25px; text-align: center; }
+
 #nextBtn {
-  font-size: 1.4rem;
-  padding: 12px 24px;
-  background: #7dbbff;
+  font-size: 1.3rem;
+  padding: 12px 30px;
+  background: #54a0ff;
+  color: white;
   border: none;
   border-radius: 12px;
   cursor: pointer;
-  margin-top: 18px;
+  box-shadow: 0 4px 0 #2e86de;
 }
-#restart { font-size: 1.1rem; padding: 6px 14px; margin-left:10px; }
-.score { font-size: 1.3rem; margin-top: 12px; }
+#nextBtn:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
+
+.score { font-size: 1.4rem; margin-top: 15px; font-weight: bold; color: #e17055; }
+
+/* 提交加载状态样式 */
+.loading-box {
+    text-align: center;
+    padding: 40px;
+}
+.loading-text {
+    font-size: 1.2rem;
+    color: #666;
+    margin-top: 10px;
+}
 </style>
 </head>
 <body>
-<div id="wrapper" style="background:rgba(255,255,255,0.85); padding:20px; border-radius:16px; max-width:800px; margin:0 auto;">
-<h1>Latihan Kata Adjektif (Tahun 4)</h1>
-<div id="q-index">Soalan <span id="cur">1</span> / <span id="total">0</span></div>
-<div id="question"></div>
-<div id="options"></div>
-<div class="controls">
-  <div class="score" id="score">Markah: 0</div>
-  <button id="nextBtn" disabled>Soalan Seterusnya</button>
-  <button id="restart">Ulang Semula</button>
+
+<div id="wrapper">
+  <h1>Latihan Kata Adjektif (Tahun 4)</h1>
+
+  <div id="start-screen">
+      <div class="input-group">
+          <label for="student-name">Nama Murid (姓名)：</label>
+          <input type="text" id="student-name" placeholder="Contoh: Ali bin Abu" autocomplete="off">
+      </div>
+      <div class="input-group">
+          <label for="student-class">Kelas (班级)：</label>
+          <select id="student-class">
+              <option value="">Sila pilih kelas</option>
+              <option value="4M">4M</option>
+              <option value="4K">4K</option>
+              <option value="4B">4B</option>
+              <option value="4H">4H</option>
+              <option value="4J">4J</option>
+              <option value="4U">4U</option>
+              <option value="4P">4P</option>
+              <option value="4C">4C</option>
+          </select>
+      </div>
+      <button id="startBtn">Mula Latihan</button>
+  </div>
+
+  <div id="quiz-content">
+      <div id="student-info-display">
+        <span id="disp-name">Nama: -</span>
+        <span id="disp-class">Kelas: -</span>
+      </div>
+      <div id="q-index">Soalan <span id="cur">1</span> / <span id="total">0</span></div>
+      <div id="question"></div>
+      <div id="options"></div>
+      
+      <div class="controls">
+        <button id="nextBtn" disabled>Soalan Seterusnya</button>
+        <div class="score" id="score">Markah: 0</div>
+      </div>
+  </div>
+
 </div>
 
 <script>
+// ====== 你的新 Google Apps Script 链接 ======
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzEh4Olt460U-kuv0xgX2XytrVulK9ebEBtlW5nJm8gYw--2aVtmaLTQG2RmIBOjwG4/exec";
+
 // ====== Data Baru (Kata Adjektif Tahun 4) ======
 const rawData = `
 1,Air sungai itu mengalir dengan __________ selepas hujan lebat turun.,A.laju,B.kencang,C.deras,D.pantas,C
@@ -72,7 +221,7 @@ const rawData = `
 15,Bola ragbi berbentuk __________ manakala bola sepak berbentuk bulat.,A.leper,B.bujur,C.lonjong,D.bengkok,B
 `;
 
-// ====== Parse CSV 使用正则确保题目和选项正确 ======
+// ====== Parse CSV ======
 const data = rawData.trim().split("\n").map(line=>{
   const match = line.match(/^(\d+),(.*?),A\.(.*?),B\.(.*?),C\.(.*?),D\.(.*?),([A-D])$/);
   if(!match) return null;
@@ -84,12 +233,66 @@ const data = rawData.trim().split("\n").map(line=>{
   };
 }).filter(x=>x);
 
-document.getElementById('total').textContent = data.length;
-let current=0, score=0, answered=false;
+// ====== 全局变量 ======
+let current = 0;
+let score = 0;
+let answered = false;
+let studentName = "";
+let studentClass = "";
 
+// ====== DOM 元素 ======
+const startScreen = document.getElementById('start-screen');
+const quizContent = document.getElementById('quiz-content');
+const startBtn = document.getElementById('startBtn');
+const nameInput = document.getElementById('student-name');
+const classInput = document.getElementById('student-class');
+const dispName = document.getElementById('disp-name');
+const dispClass = document.getElementById('disp-class');
+
+document.getElementById('total').textContent = data.length;
+
+// ====== 1. 开始画面逻辑 ======
+startBtn.addEventListener('click', () => {
+    const sName = nameInput.value.trim();
+    const sClass = classInput.value;
+
+    if (!sName) {
+        alert("Sila masukkan nama anda (请输入名字).");
+        return;
+    }
+    if (!sClass) {
+        alert("Sila pilih kelas anda (请选择班级).");
+        return;
+    }
+
+    // 保存信息
+    studentName = sName;
+    studentClass = sClass;
+
+    // 切换界面
+    startScreen.style.display = 'none';
+    quizContent.style.display = 'block';
+
+    // 显示上方信息
+    dispName.textContent = `Nama: ${studentName}`;
+    dispClass.textContent = `Kelas: ${studentClass}`;
+
+    // 开始加载第一题
+    loadQuestion();
+});
+
+// ====== 2. 测验逻辑 ======
 function loadQuestion(){
-  answered=false;
+  answered = false;
   document.getElementById('nextBtn').disabled = true;
+  document.getElementById('nextBtn').textContent = "Soalan Seterusnya";
+
+  // 检查是否完成
+  if(current >= data.length) {
+      submitToGoogleSheet(); // 触发提交
+      return;
+  }
+
   const q = data[current];
   document.getElementById('question').innerHTML = q.q;
   document.getElementById('cur').textContent = current+1;
@@ -102,7 +305,13 @@ function loadQuestion(){
     div.addEventListener('click',()=>selectOption(div,i));
     optsDiv.appendChild(div);
   });
-  MathJax.typesetPromise();
+  
+  // 最后一题改文字
+  if(current === data.length - 1) {
+      document.getElementById('nextBtn').textContent = "Hantar Jawapan (Submit)";
+  }
+
+  if(window.MathJax) MathJax.typesetPromise();
 }
 
 function selectOption(el,index){
@@ -118,24 +327,80 @@ function selectOption(el,index){
 
 document.getElementById('nextBtn').addEventListener('click',()=>{
   current++;
-  if(current>=data.length){
-    alert('Latihan tamat! Jumlah markah: ' + score);
-    return;
-  }
   loadQuestion();
 });
 
-document.getElementById('restart').addEventListener('click',()=>{
-  if(confirm('Adakah anda mahu mengulang semula latihan?')){
-    current=0;
-    score=0;
-    document.getElementById('score').textContent='Markah: 0';
-    loadQuestion();
-  }
-});
+// ====== 3. 提交数据函数 (新增) ======
+function submitToGoogleSheet() {
+    // 1. 显示加载中界面
+    quizContent.innerHTML = `
+        <div class="loading-box">
+            <h2 style="color:#e67e22;">⏳ Sedang menghantar keputusan...</h2>
+            <p class="loading-text">Sila tunggu sebentar, markah anda sedang disimpan.</p>
+        </div>
+    `;
 
-loadQuestion();
+    // 2. 准备数据
+    const formData = new URLSearchParams();
+    formData.append("name", studentName);
+    formData.append("class", studentClass);
+    formData.append("score", score);
+    formData.append("total", data.length);
+
+    // 3. 发送请求
+    fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.text())
+    .then(text => {
+        // 成功后的界面
+        showFinalResult(true);
+    })
+    .catch(error => {
+        // 错误后的界面
+        console.error('Error:', error);
+        showFinalResult(false);
+    });
+}
+
+// ====== 4. 显示最终结果 (新增) ======
+function showFinalResult(isSuccess) {
+    let statusMessage = "";
+    if (isSuccess) {
+        statusMessage = `<div style="color: #27ae60; background: #eafaf1; padding: 10px; border-radius: 8px; margin: 20px 0;">
+            ✅ <strong>Berjaya!</strong> Keputusan telah dihantar kepada cikgu.<br>(成绩已成功提交)
+        </div>`;
+    } else {
+        statusMessage = `<div style="color: #c0392b; background: #fdedec; padding: 10px; border-radius: 8px; margin: 20px 0;">
+            ⚠️ <strong>Ralat Talian!</strong> Sila 'Screenshot' skrin ini dan hantar kepada cikgu.<br>(提交失败，请截图发给老师)
+        </div>`;
+    }
+
+    quizContent.innerHTML = `
+        <div style="text-align:center; padding: 30px;">
+            <h2>Tahniah, ${studentName}!</h2>
+            <p style="font-size:1.2rem; color:#555;">Kelas: ${studentClass}</p>
+            
+            <div style="font-size: 3.5rem; margin: 20px 0; color: #2ecc71; font-weight:bold; text-shadow: 2px 2px 0px #eee;">
+                ${score} / ${data.length}
+            </div>
+            
+            ${statusMessage}
+            
+            <p style="margin-top:20px;">Latihan Tamat.</p>
+            <button id="reloadBtn" style="
+                font-size: 1.1rem; padding: 12px 24px; 
+                background: #54a0ff; border: none; border-radius: 12px; cursor: pointer; color:white; margin-top:15px;">
+                Buat Semula (Ulang)
+            </button>
+        </div>
+    `;
+    
+    document.getElementById('reloadBtn').addEventListener('click', () => {
+        location.reload(); 
+    });
+}
 </script>
-</div>
 </body>
 </html>
